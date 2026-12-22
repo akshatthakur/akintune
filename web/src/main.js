@@ -6,9 +6,20 @@ const el = (tag, props = {}, ...kids) => {
   e.append(...kids);
   return e;
 };
-const EXAMPLES = ["Björk", "Fela Kuti", "Jeff Buckley", "Nina Simone", "Fishmans"];
+const EXAMPLES = {
+  artists: ["Björk", "Fela Kuti", "Jeff Buckley", "Nina Simone", "Fishmans"],
+  albums: ["Homogenic", "In the Aeroplane Over the Sea", "To Pimp a Butterfly", "Kind of Blue"],
+  songs: ["Hyper-Ballad", "Feeling Good Nina Simone", "Lover, You Should've Come Over", "Redbone"],
+};
+const PAGE = { artists: "artist", albums: "album", songs: "track" };
+const B_NOTE = {
+  artists: "almost nobody has played these, so I'm going off genre, country, era and who they've worked with. some of these will miss. that's side B for you.",
+  albums: "almost nobody has played these, so I'm going off who made them, the genre and the era. some of these will miss. that's side B for you.",
+  songs: "not many people have played these, so I'm going off who made them and their genre. some of these will miss. that's side B for you.",
+};
 const MAX = 10;
-let catalog, engine, search, ids, picks = [], matches = [], active = -1;
+const loaded = {}, chosen = { artists: [], albums: [], songs: [] };
+let kind = "artists", catalog, engine, search, ids, picks = chosen.artists, matches = [], active = -1;
 
 async function get(path, type, onProgress) {
   const res = await fetch(`./model/${path}`);
@@ -27,7 +38,8 @@ const mbid = (i) => {
   const h = [...ids.subarray(i * 16, i * 16 + 16)].map((b) => b.toString(16).padStart(2, "0")).join("");
   return h.replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
 };
-const label = (i) => catalog.latin[i] ? `${catalog.name[i]} (${catalog.latin[i]})` : catalog.name[i];
+const maker = (i) => catalog.by ? catalog.credits[catalog.by[i]] : "";
+const label = (i) => catalog.by ? `${catalog.name[i]} by ${maker(i)}` : catalog.latin[i] ? `${catalog.name[i]} (${catalog.latin[i]})` : catalog.name[i];
 
 // Type weight and shade follow the share of listeners who have heard an artist, on a log scale.
 function weigh(i) {
@@ -37,13 +49,14 @@ function weigh(i) {
 }
 
 function track({ i }) {
-  const country = catalog.countries[catalog.country[i]];
+  const country = catalog.countries?.[catalog.country[i]];
   const facts = [catalog.genre[i].map((g) => catalog.genres[g]).join(", "), country,
-    catalog.year[i] && `first release ${catalog.year[i]}`].filter(Boolean).join(" · ");
-  const link = el("a", { className: "name", href: `https://listenbrainz.org/artist/${mbid(i)}/`, target: "_blank", rel: "noopener", textContent: catalog.name[i], dir: "auto" });
+    catalog.year?.[i] && (catalog.by ? catalog.year[i] : `first release ${catalog.year[i]}`)].filter(Boolean).join(" · ");
+  const link = el("a", { className: "name", href: `https://listenbrainz.org/${PAGE[kind]}/${mbid(i)}/`, target: "_blank", rel: "noopener", textContent: catalog.name[i], dir: "auto" });
   link.style = weigh(i);
   const main = el("div", {}, link);
-  if (catalog.latin[i]) main.append(" ", el("span", { className: "latin", textContent: catalog.latin[i] }));
+  if (catalog.by) main.append(el("div", { className: "by", textContent: maker(i), dir: "auto" }));
+  if (catalog.latin?.[i]) main.append(" ", el("span", { className: "latin", textContent: catalog.latin[i] }));
   main.append(el("div", { className: "facts", textContent: facts }));
   const one = Math.round(catalog.listeners / catalog.heard[i]);
   const meta = el("div", { className: "meta" }, el("span", { className: "heard", textContent: `heard by 1 in ${one.toLocaleString("en")}` }));
@@ -59,16 +72,17 @@ function track({ i }) {
 function render() {
   $("picks").replaceChildren(...picks.map((i) => {
     const b = el("button", { type: "button", textContent: catalog.name[i] });
+    if (catalog.by) b.append(" ", el("small", { textContent: maker(i) }));
     b.setAttribute("aria-label", `remove ${label(i)}`);
-    b.onclick = () => { picks = picks.filter((p) => p !== i); update(); $("q").focus(); };
+    b.onclick = () => { picks = chosen[kind] = picks.filter((p) => p !== i); update(); $("q").focus(); };
     return el("li", {}, b);
   }));
   $("out").hidden = !picks.length || !engine;
   $("q").disabled = picks.length >= MAX;
   if (!engine) return;
   if (!picks.length) {
-    $("hint").replaceChildren("or start with ", ...EXAMPLES.map((name) => {
-      const i = search(name)[0], b = el("button", { type: "button", textContent: catalog.latin[i] || catalog.name[i] });
+    $("hint").replaceChildren("or start with ", ...EXAMPLES[kind].map((name) => {
+      const i = search(name)[0], b = el("button", { type: "button", textContent: catalog.latin?.[i] || catalog.name[i] });
       b.onclick = () => add(i);
       return b;
     }));
@@ -82,7 +96,7 @@ function render() {
 }
 
 function update() {
-  const h = picks.length ? `#p=${picks.map((i) => mbid(i).slice(0, 8)).join(",")}&o=${$("power").value}` : location.pathname;
+  const h = picks.length ? `#${kind === "artists" ? "" : `k=${kind}&`}p=${picks.map((i) => mbid(i).slice(0, 8)).join(",")}&o=${$("power").value}` : location.pathname;
   try { history.replaceState(null, "", h); } catch { /* embedded previews may block this */ }
   render();
 }
@@ -98,7 +112,7 @@ function show(list) {
   $("matches").hidden = !list.length;
   $("q").setAttribute("aria-expanded", String(!!list.length));
   $("matches").replaceChildren(...list.map((i, j) => {
-    const li = el("li", { id: `m${j}` }, el("span", { textContent: label(i) }), el("small", { textContent: catalog.note[i] }));
+    const li = el("li", { id: `m${j}` }, el("span", { textContent: catalog.by ? catalog.name[i] : label(i) }), el("small", { textContent: catalog.by ? maker(i) : catalog.note[i] }));
     li.setAttribute("role", "option");
     li.onpointerdown = (e) => { e.preventDefault(); add(i); };
     return li;
@@ -120,13 +134,13 @@ function readLink() {
     const v = ((ids[i * 16] << 24) | (ids[i * 16 + 1] << 16) | (ids[i * 16 + 2] << 8) | ids[i * 16 + 3]) >>> 0;
     if (at.has(v) && !found.has(at.get(v))) found.set(at.get(v), i);
   }
-  picks = [...new Set(want.map((w) => found.get(w)).filter((i) => i !== undefined))];
+  picks = chosen[kind] = [...new Set(want.map((w) => found.get(w)).filter((i) => i !== undefined))];
 }
 
 $("q").oninput = () => {
   const list = search($("q").value).filter((i) => !picks.includes(i));
   show(list);
-  if (engine) $("hint").textContent = $("q").value.trim() && !list.length ? "can't find them. check the spelling, or they might be too obscure even for this." : "";
+  if (engine) $("hint").textContent = $("q").value.trim() && !list.length ? "can't find that one. check the spelling, or it might be too obscure even for this." : "";
 };
 $("q").onkeydown = (e) => {
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -145,18 +159,40 @@ $("share").onclick = async () => {
   setTimeout(() => { $("share").textContent = "copy link"; }, 2000);
 };
 
-try {
-  const slow = get("vectors.bin", "arrayBuffer", (n) => {
-    $("hint").textContent = `digging through the crates: ${(n / 1e6).toFixed(0)} of 10 MB`;
-  });
-  const scales = get("scales.bin", "arrayBuffer");
-  [catalog, ids] = await Promise.all([get("catalog.json", "json"), get("ids.bin", "arrayBuffer").then((b) => new Uint8Array(b))]);
-  search = createSearch(catalog);
-  $("q").disabled = false;
-  readLink(); render();
-  engine = createEngine(catalog, new Int8Array(await slow), new Float32Array(await scales));
-  render();
-} catch (e) {
-  console.error(e);
-  $("hint").textContent = "the catalog didn't load. check your connection and reload the page.";
+const place = () => {
+  $("kind").textContent = kind;
+  $("q").setAttribute("aria-label", `search for ${kind === "songs" ? "a song" : `an ${kind.slice(0, -1)}`}`);
+  $("b-note").textContent = B_NOTE[kind];
+};
+
+// Each catalog is fetched the first time it's needed, and kept.
+async function open(next, linked) {
+  kind = next; picks = chosen[kind]; catalog = engine = search = null;
+  document.querySelector(`#kinds [value=${kind}]`).checked = true;
+  show([]); place(); $("q").value = ""; $("q").disabled = true; $("out").hidden = true; $("picks").replaceChildren();
+  const mine = () => kind === next;
+  const use = (c) => { ({ catalog, ids, search, engine } = c); };
+  if (loaded[next]) { use(loaded[next]); update(); return; }
+  $("hint").textContent = "digging through the crates";
+  try {
+    const slow = get(`${next}/vectors.bin`, "arrayBuffer", (n) => {
+      if (mine()) $("hint").textContent = `digging through the crates: ${(n / 1e6).toFixed(0)} of ${next === "artists" ? 10 : 11} MB`;
+    });
+    slow.catch(() => {});
+    const scales = get(`${next}/scales.bin`, "arrayBuffer");
+    scales.catch(() => {});
+    const [c, m] = await Promise.all([get(`${next}/catalog.json`, "json"), get(`${next}/ids.bin`, "arrayBuffer").then((b) => new Uint8Array(b))]);
+    const set = { catalog: c, ids: m, search: createSearch(c), engine: null };
+    if (mine()) { use(set); if (linked) readLink(); render(); }
+    set.engine = createEngine(c, new Int8Array(await slow), new Float32Array(await scales));
+    loaded[next] = set;
+    if (mine()) { use(set); if (linked) render(); else update(); }
+  } catch (e) {
+    console.error(e);
+    if (mine()) $("hint").textContent = "the catalog didn't load. check your connection and reload the page.";
+  }
 }
+
+$("kinds").onchange = (e) => open(e.target.value);
+const wanted = new URLSearchParams(location.hash.slice(1)).get("k");
+open(wanted in EXAMPLES ? wanted : "artists", true);

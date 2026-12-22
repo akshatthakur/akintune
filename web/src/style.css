@@ -15,6 +15,14 @@ h1, h2, h3, p { margin: 0; }
 
 .pick { padding-block: clamp(1.5rem, 6vw, 4rem) 2rem; }
 .pick h1 { font-size: clamp(2.25rem, 8vw, 5rem); line-height: 1; font-weight: 900; letter-spacing: -.04em; text-wrap: balance; }
+#kinds { border: 0; margin: 0 0 1.25rem; padding: 0; display: flex; gap: 1.5rem; }
+#kinds label { position: relative; cursor: pointer; }
+#kinds input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+#kinds span { display: block; padding: .5rem 0; font-size: 1.125rem; color: var(--soft); border-bottom: 2px solid transparent; }
+#kinds label:hover span { color: var(--ink); }
+#kinds input:checked + span { color: var(--ink); font-weight: 700; border-color: var(--ink); }
+#kinds input:focus-visible + span { outline: 2px solid var(--pink); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .search { position: relative; margin-top: 2rem; }
 .search input { width: 100%; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; color: inherit; font: inherit; font-size: clamp(1.25rem, 4vw, 1.75rem); font-weight: 300; padding: .5rem 0; }
 .search input::placeholder { color: var(--soft); opacity: 1; }
@@ -25,6 +33,7 @@ h1, h2, h3, p { margin: 0; }
 #matches small { color: var(--soft); font-size: .875rem; }
 #picks { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
 #picks button { border: 0; background: none; color: var(--pink); font: inherit; font-size: 1.375rem; font-weight: 700; padding: .25rem 0; cursor: pointer; text-align: start; overflow-wrap: anywhere; }
+#picks small { font-weight: 400; font-size: 1rem; }
 #picks button::after { content: "\00d7"; font-weight: 300; margin-inline-start: .35rem; }
 #picks button:hover { text-decoration: line-through; }
 #hint { margin-top: .75rem; color: var(--soft); min-height: 1.5em; }
@@ -47,6 +56,7 @@ h1, h2, h3, p { margin: 0; }
 .tracks .name { font-size: clamp(1.375rem, 4.2vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; text-decoration: none; overflow-wrap: anywhere; transition: font-weight .25s; }
 .tracks .name:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 .tracks .latin { font-size: 1rem; color: var(--soft); }
+.by { font-size: 1rem; }
 .facts { color: var(--soft); font-size: .9375rem; }
 .why { font-size: .875rem; }
 .why b { color: var(--pink); font-weight: 500; }

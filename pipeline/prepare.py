@@ -23,7 +23,7 @@ def main():
 
     table("artist", dict(id="c0::int", gid="c1", name="c2", sort="c3", born="try_cast(c4 as int)", type="c10::int",
                          area="c11::int", note="c13"))
-    table("artist_credit_name", dict(credit="c0::int", pos="c1::int", artist="c2::int"))
+    table("artist_credit_name", dict(credit="c0::int", pos="c1::int", artist="c2::int", name="c3", joiner="c4"))
     table("area", dict(id="c0::int", name="c2", type="c3::int"))
     table("tag", dict(id="c0::int", name="c1"))
     table("artist_tag", dict(artist="c0::int", tag="c1::int", votes="c2::int"))

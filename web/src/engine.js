@@ -24,31 +24,31 @@ export function createEngine(catalog, vectors, scales) {
     return parts.map((x) => ({ pick: x.pick, share: x.part / sum })).sort((a, b) => b.share - a.share);
   }
 
-  function top(from, to, count, score, skip) {
-    const best = [];
+  // Albums and songs have makers. Nothing by an artist you picked comes back, and each artist appears once.
+  const { by, people } = catalog;
+  const makers = (i) => (by ? people[by[i]] : [i]);
+
+  function top(from, to, count, score, picks) {
+    const out = new Set(picks.flatMap(makers)), best = new Map();
     for (let i = from; i < to; i++) {
-      if (skip.has(i)) continue;
-      const s = score(i);
-      if (best.length < count || s > best[best.length - 1].score) {
-        let j = best.length;
-        while (j > 0 && best[j - 1].score < s) j--;
-        best.splice(j, 0, { i, score: s });
-        if (best.length > count) best.pop();
-      }
+      const who = makers(i);
+      if (who.some((a) => out.has(a))) continue;
+      const s = score(i), had = best.get(who[0]);
+      if (!had || s > had.score) best.set(who[0], { i, score: s });
     }
-    return best;
+    return [...best.values()].sort((a, b) => b.score - a.score || a.i - b.i).slice(0, count);
   }
 
-  // power: 0 is familiar, 0.8 is obscure. It sets how strongly widely heard artists are marked down.
+  // power: 0 is familiar, 0.8 is obscure. It sets how strongly widely heard items are marked down.
   function recommend(picks, { power = catalog.outPower, count = 20 } = {}) {
     const u = taste(picks);
-    return top(0, learned, count, (i) => dot(i, u) * (heard[i] + smooth) ** (inPower - power), new Set(picks));
+    return top(0, learned, count, (i) => dot(i, u) * (heard[i] + smooth) ** (inPower - power), picks);
   }
 
-  // Artists with too few listeners to learn from, placed by tags, country, era and collaborators.
+  // Items with too few listeners to learn from, placed by what's known about them.
   function unheard(picks, { count = 8 } = {}) {
     const u = taste(picks);
-    return top(learned, total, count, (i) => dot(i, u), new Set(picks));
+    return top(learned, total, count, (i) => dot(i, u), picks);
   }
 
   return { recommend, unheard, because };
@@ -57,18 +57,27 @@ export function createEngine(catalog, vectors, scales) {
 export const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
   .replace(/[\u2010-\u2015]/g, "-").replace(/[\u2018\u2019]/g, "'").trim();
 
+const bare = (s) => s.replace(/[^\p{L}\p{N}]/gu, "");
+
 export function createSearch(catalog) {
-  const keys = catalog.name.map((n, i) => [plain(n), catalog.latin[i] ? plain(catalog.latin[i]) : ""]);
-  // The catalog is sorted by listeners, so the first matches found are the best known.
+  const { name, latin, by, credits } = catalog;
+  const makers = credits?.map(plain);
+  const keys = name.map((n, i) => [plain(n), latin?.[i] ? plain(latin[i]) : "", by ? makers[by[i]] : "", bare(plain(n))]);
+  // Catalogs are sorted by listeners, so the first matches found are the best known.
   return function search(text, limit = 8) {
-    const q = plain(text);
+    const q = plain(text), b0 = bare(q), words = q.split(/\s+/);
     if (!q) return [];
     const exact = [], start = [], word = [];
     for (let i = 0; i < keys.length; i++) {
-      const [a, b] = keys[i];
+      const [a, b, m, z] = keys[i];
       if (a === q || b === q) exact.push(i);
-      else if (a.startsWith(q) || a.startsWith("the " + q) || b.startsWith(q)) start.length < limit && start.push(i);
-      else if (a.includes(" " + q) || b.includes(" " + q)) word.length < limit && word.push(i);
+      else if (a.startsWith(q) || a.startsWith("the " + q) || (b && b.startsWith(q))
+        || (b0.length > 2 && z.startsWith(b0))) start.length < limit && start.push(i);
+      else if (word.length < limit) {
+        // Every word has to start a word somewhere in the title or artist, so "creep radiohead" works.
+        const all = ` ${a} ${b} ${m}`;
+        if (words.every((w) => all.includes(" " + w))) word.push(i);
+      }
     }
     return [...exact, ...start, ...word].slice(0, limit);
   };

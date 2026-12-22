@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akin Tune</title>
-<meta name="description" content="name a few artists you love. get back some you know, some you should, and some almost nobody has heard.">
+<meta name="description" content="name a few artists, albums or songs you love. get back some you know, some you should, and some almost nobody has heard.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/src/style.css">
 </head>
@@ -14,10 +14,16 @@
 </header>
 <main>
   <section class="pick" aria-label="your favourites">
-    <h1>name a few artists you love.</h1>
+    <fieldset id="kinds">
+      <legend class="sr">what to go by</legend>
+      <label><input type="radio" name="kind" value="artists" checked><span>artists</span></label>
+      <label><input type="radio" name="kind" value="albums"><span>albums</span></label>
+      <label><input type="radio" name="kind" value="songs"><span>songs</span></label>
+    </fieldset>
+    <h1>name a few <span id="kind">artists</span> you love.</h1>
     <div class="search">
       <input id="q" type="text" role="combobox" aria-label="search for an artist" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="start typing (no judgement)" disabled>
-      <ul id="matches" role="listbox" aria-label="matching artists" hidden></ul>
+      <ul id="matches" role="listbox" aria-label="matches" hidden></ul>
     </div>
     <ul id="picks" aria-label="your picks"></ul>
     <p id="hint" role="status">digging through the crates</p>
@@ -33,7 +39,7 @@
       <ol id="a" class="tracks"></ol>
     </section>
     <section>
-      <div class="side"><h2>side B</h2><p>almost nobody has played these, so I'm going off genre, country, era and who they've worked with. some of these will miss. that's side B for you.</p></div>
+      <div class="side"><h2>side B</h2><p id="b-note"></p></div>
       <ol id="b" class="tracks"></ol>
     </section>
   </div>

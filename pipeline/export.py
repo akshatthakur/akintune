@@ -11,7 +11,7 @@ from model import *
 import facts
 
 LEARN_FROM, SHOW_FROM = 15, 3       # listeners needed to learn a vector, and to appear at all
-WEB = Path(__file__).parent.parent / "web" / "public" / "model"
+WEB = Path(__file__).parent.parent / "web" / "public" / "model" / "artists"
 
 
 def quantise(E):
@@ -88,4 +88,4 @@ if __name__ == "__main__":
         top = np.argsort(-z, kind="stable")[:20]
         fixture.append({"picks": p.tolist(), "top": top.tolist(), "score": [round(float(x), 5) for x in z[top]]})
     t = Path(__file__).parent.parent / "web" / "test"; t.mkdir(exist_ok=True)
-    (t / "fixture.json").write_text(json.dumps(fixture))
+    (t / "artists.json").write_text(json.dumps(fixture))

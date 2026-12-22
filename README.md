@@ -1,7 +1,7 @@
 # Akin Tune
 
-name a few artists you love, and it finds you more, from the well known to the ones almost
-nobody has heard.
+name a few artists, albums or songs you love, and it finds you more, from the well known to the
+ones almost nobody has heard.
 
 recommenders struggle in two places: when they've only just met you, and when the music is too
 new or too obscure for many people to have played it. I built this to work on both.
@@ -11,29 +11,41 @@ have a day job.
 
 ## using it
 
-1. type in an artist you love and pick them from the list. do that a few more times, up to 10.
-2. drag *how far out?* toward *obscure* to hear lesser-known artists.
-3. hit *copy link* to send your list to someone.
+1. choose whether to go by artists, albums or songs.
+2. type one in and pick it from the list. for albums and songs you can type the title, the
+   artist or both. do that a few more times, up to 10.
+3. drag *how far out?* toward *obscure* to hear lesser-known music.
+4. hit *copy link* to send your list to someone.
 
-**side A** is what people with your taste keep playing. **side B** is artists with too few
-listeners to learn anything from, so they're placed by genre, country, era and who they've
-worked with. expect side B to miss more often.
+**side A** is what people with your taste keep playing. **side B** has too few listeners
+to learn much from, so I go off what's known about the music: genre, era, and who made it or
+worked on it. expect side B to miss more often.
+
+if you go by albums or songs, you won't get anything back by an artist you picked, and each
+artist only shows up once per side.
 
 the bolder a name is, the more people have heard it. the pink bits tell you which of your
 picks brought it here, and by how much.
 
 ## how it works
 
-- **side A.** I took who listens to whom from ListenBrainz and squeezed it down to 128 numbers
-  per artist (a truncated SVD). artists with similar crowds end up with
-  similar numbers. your taste is just your picks added together.
+- **side A.** I took who listens to what from ListenBrainz and squeezed it down to 128 numbers
+  per artist (a truncated SVD). artists with similar crowds end up with similar numbers. your
+  taste is just your picks added together. albums and songs each get their own model, built the
+  same way.
 - **side B.** no listeners means no numbers, so a ridge regression guesses them from what
-  MusicBrainz knows about the artist.
-- **the slider.** it sets how hard famous artists get marked down.
-- **the browser part.** the numbers are stored at 8 bits each, which comes to about 10 MB. a
+  MusicBrainz knows about them. for albums and songs, that includes the artist's other work.
+- **what counts as one thing.** you've heard an album if you've played three of its tracks.
+  versions of a song with the same artist and title, like the single and the remaster, count as
+  one song.
+- **the slider.** it sets how hard famous picks get marked down.
+- **the browser part.** the numbers are stored at 8 bits each, about 10 MB for each of the
+  three, and each one only loads when you open it. a
   test checks that the JavaScript gives the same answers as the Python.
 
 ## how well it does
+
+### artists
 
 I hid 1,078 listeners from the model, showed it a few of each person's favourites, and
 asked it to find the rest of their top 100. higher is better, and 1 is perfect (NDCG@20).
@@ -47,7 +59,9 @@ asked it to find the rest of their top 100. higher is better, and 1 is perfect (
 | matching genre tags | 0.049 | 0.076 | 0.092 | 0.111 |
 
 so it's slightly ahead with one pick, tied at three, and beaten by matrix factorization at ten.
-I kept it because it does better with fewer picks, and that's what this is for.
+I kept it because it does better with fewer picks, and that's what this is for. these were run
+with the slider a little closer to familiar than where the app starts. with 5 picks, the app's
+setting scores 0.449.
 
 for new music, I trained it on plays up to the end of 2025 and asked it about artists who
 debuted in 2026.
@@ -57,7 +71,41 @@ debuted in 2026.
 | debuts MusicBrainz knows something about (1,535) | 0.114 | 0.057 | 0.005 |
 | every debut (5,241) | 0.069 | 0.034 | 0.002 |
 
-that's about twice as good as matching tags. the full numbers, with 95% intervals, are in [`results.json`](results.json).
+that's about twice as good as matching tags.
+
+### albums
+
+the same test, with 834 listeners. here a list can't include artists you picked and each artist
+only appears once, so don't compare these scores with the ones for artists.
+
+| | 1 pick | 3 picks | 5 picks | 10 picks |
+| --- | --- | --- | --- | --- |
+| **Akin Tune** | **0.187** | **0.248** | 0.277 | 0.294 |
+| people who like X also like Y | 0.155 | 0.240 | 0.274 | 0.283 |
+| matrix factorization (iALS) | 0.184 | 0.244 | **0.278** | **0.301** |
+| the artist model, plus each artist's best known album | 0.178 | 0.230 | 0.240 | 0.241 |
+| just the most popular albums | 0.104 | 0.102 | 0.099 | 0.092 |
+
+ahead of "people who like X also like Y" at one and ten picks, and about level in between.
+matrix factorization is slightly better at ten. for 11,381 albums released in 2026, it scored
+0.117, against 0.051 for matching tags.
+
+### songs
+
+980 listeners, same rules.
+
+| | 1 pick | 3 picks | 5 picks | 10 picks |
+| --- | --- | --- | --- | --- |
+| **Akin Tune** | 0.100 | **0.132** | 0.143 | 0.144 |
+| people who like X also like Y | 0.079 | 0.128 | 0.142 | 0.146 |
+| matrix factorization (iALS) | **0.100** | 0.132 | **0.144** | **0.147** |
+| the artist model, plus each artist's best known song | 0.088 | 0.102 | 0.103 | 0.095 |
+| just the most popular songs | 0.041 | 0.039 | 0.037 | 0.034 |
+
+songs are the hardest of the three. it's clearly better than "people who like X also like Y"
+with one pick and level after that, and it's level with matrix factorization throughout.
+
+the full numbers, with 95% intervals, are in [`results.json`](results.json).
 
 ## things I changed my mind about
 
@@ -77,6 +125,8 @@ that's about twice as good as matching tags. the full numbers, with 95% interval
 - only 29% of the 2026 debuts had any tags or collaborators listed. some of those were probably
   added after people started listening, which may flatter the score.
 - if it suggests something you'd love but haven't played yet, the test counts that as wrong.
+- MusicBrainz has no release date I could use for songs, so I only tested new music on artists
+  and albums.
 - "people who like X also like Y" got less tuning than the others, so it might have a little
   more in it.
 
@@ -91,8 +141,10 @@ pipeline/
   model.py        the model
   facts.py        tags, country, era and collaborators
   baselines.py    the simpler things it has to beat
-  evaluate.py     the tests above
+  evaluate.py     the tests for artists
   export.py       trains on everyone and writes the files for the browser
+  works.py, works_eval.py, evaluate_works.py, export_works.py
+                  the same steps for albums and songs
   experiments/    ideas I tried and left out
 web/src/          the web app. engine.js does the recommending
 web/test/         checks that the browser and Python agree
