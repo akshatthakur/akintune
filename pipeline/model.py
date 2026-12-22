@@ -14,15 +14,21 @@ import numpy as np, scipy.sparse as sp, scipy.linalg as la
 from sklearn.utils.extmath import randomized_svd
 
 # Chosen on the validation listeners. 256 dimensions scored about 1% higher for twice the download.
-DIM, SMOOTH, IN_POWER, STRETCH, OUT_POWER = 128, 60, 0.65, 0.25, 0.15
+DIM, SMOOTH, IN_POWER, STRETCH, OUT_POWER = 128, 60, 0.65, 0.25, 0.3
+# Added to every listener's library size. Without it, a handful of people with ten
+# albums each can claim a whole dimension and drag odd records into the results.
+DAMP = 30
 
 
 def embed(X, dim=DIM, seed=0):
     B = X.copy(); B.data = np.ones_like(B.data)
     n = np.asarray(B.sum(0)).ravel()
-    B = sp.diags(1 / np.sqrt(np.maximum(np.diff(X.indptr), 1))) @ B @ sp.diags((n + SMOOTH) ** -IN_POWER)
+    B = sp.diags((np.diff(X.indptr) + DAMP) ** -0.5) @ B @ sp.diags((n + SMOOTH) ** -IN_POWER)
     _, s, Vt = randomized_svd(B.tocsr().astype(np.float32), dim, random_state=seed, n_iter=5)
-    return (Vt.T * s ** STRETCH).astype(np.float32), n
+    E = Vt.T * s ** STRETCH
+    # Halfway to equal length, so no single pick drowns out the others.
+    E /= np.sqrt(np.maximum(np.linalg.norm(E, axis=1, keepdims=True), 1e-9))
+    return E.astype(np.float32), n
 
 
 def out_scale(n):

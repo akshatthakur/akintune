@@ -18,11 +18,12 @@ const B_NOTE = {
   songs: "not many people have played these, so I'm going off who made them and their genre. some of these will miss. that's side B for you.",
 };
 const MAX = 10;
+const MODEL = 2; // raise this whenever the model files change, so browsers don't mix old and new ones
 const loaded = {}, chosen = { artists: [], albums: [], songs: [] };
 let kind = "artists", catalog, engine, search, ids, picks = chosen.artists, matches = [], active = -1;
 
 async function get(path, type, onProgress) {
-  const res = await fetch(`./model/${path}`);
+  const res = await fetch(`./model/${path}?v=${MODEL}`);
   if (!res.ok) throw new Error(path);
   if (!onProgress || !res.body) return res[type]();
   const parts = []; let n = 0;

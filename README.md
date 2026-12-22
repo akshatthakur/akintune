@@ -52,24 +52,23 @@ asked it to find the rest of their top 100. higher is better, and 1 is perfect (
 
 | | 1 pick | 3 picks | 5 picks | 10 picks |
 | --- | --- | --- | --- | --- |
-| **Akin Tune** | **0.309** | 0.412 | **0.450** | 0.479 |
+| **Akin Tune** | **0.303** | **0.417** | **0.456** | 0.487 |
 | people who like X also like Y | 0.301 | **0.417** | 0.443 | 0.460 |
 | matrix factorization (iALS) | 0.281 | 0.378 | 0.433 | **0.493** |
 | just the most popular artists | 0.179 | 0.179 | 0.179 | 0.179 |
 | matching genre tags | 0.049 | 0.076 | 0.092 | 0.111 |
 
-so it's slightly ahead with one pick, tied at three, and beaten by matrix factorization at ten.
-I kept it because it does better with fewer picks, and that's what this is for. these were run
-with the slider a little closer to familiar than where the app starts. with 5 picks, the app's
-setting scores 0.449.
+it's level with "people who like X also like Y" at one and three picks and ahead after that.
+matrix factorization is slightly better at ten. I kept this one because it does better with
+fewer picks, and that's what this is for.
 
 for new music, I trained it on plays up to the end of 2025 and asked it about artists who
 debuted in 2026.
 
 | | Akin Tune | matching genre tags | random |
 | --- | --- | --- | --- |
-| debuts MusicBrainz knows something about (1,535) | 0.114 | 0.057 | 0.005 |
-| every debut (5,241) | 0.069 | 0.034 | 0.002 |
+| debuts MusicBrainz knows something about (1,535) | 0.120 | 0.057 | 0.005 |
+| every debut (5,241) | 0.072 | 0.034 | 0.002 |
 
 that's about twice as good as matching tags.
 
@@ -80,15 +79,14 @@ only appears once, so don't compare these scores with the ones for artists.
 
 | | 1 pick | 3 picks | 5 picks | 10 picks |
 | --- | --- | --- | --- | --- |
-| **Akin Tune** | **0.187** | **0.248** | 0.277 | 0.294 |
+| **Akin Tune** | **0.192** | **0.263** | **0.293** | **0.308** |
 | people who like X also like Y | 0.155 | 0.240 | 0.274 | 0.283 |
-| matrix factorization (iALS) | 0.184 | 0.244 | **0.278** | **0.301** |
-| the artist model, plus each artist's best known album | 0.178 | 0.230 | 0.240 | 0.241 |
+| matrix factorization (iALS) | 0.184 | 0.244 | 0.278 | 0.301 |
+| the artist model, plus each artist's best known album | 0.167 | 0.226 | 0.232 | 0.230 |
 | just the most popular albums | 0.104 | 0.102 | 0.099 | 0.092 |
 
-ahead of "people who like X also like Y" at one and ten picks, and about level in between.
-matrix factorization is slightly better at ten. for 11,381 albums released in 2026, it scored
-0.117, against 0.051 for matching tags.
+ahead of everything else I tried, however many picks you give it. for 11,381 albums released
+in 2026, it scored 0.126, against 0.051 for matching tags.
 
 ### songs
 
@@ -96,14 +94,15 @@ matrix factorization is slightly better at ten. for 11,381 albums released in 20
 
 | | 1 pick | 3 picks | 5 picks | 10 picks |
 | --- | --- | --- | --- | --- |
-| **Akin Tune** | 0.100 | **0.132** | 0.143 | 0.144 |
+| **Akin Tune** | **0.102** | **0.140** | **0.150** | **0.151** |
 | people who like X also like Y | 0.079 | 0.128 | 0.142 | 0.146 |
-| matrix factorization (iALS) | **0.100** | 0.132 | **0.144** | **0.147** |
-| the artist model, plus each artist's best known song | 0.088 | 0.102 | 0.103 | 0.095 |
+| matrix factorization (iALS) | 0.100 | 0.132 | 0.144 | 0.147 |
+| the artist model, plus each artist's best known song | 0.086 | 0.100 | 0.097 | 0.088 |
 | just the most popular songs | 0.041 | 0.039 | 0.037 | 0.034 |
 
-songs are the hardest of the three. it's clearly better than "people who like X also like Y"
-with one pick and level after that, and it's level with matrix factorization throughout.
+songs are the hardest of the three. it's level with matrix factorization at one pick and
+slightly ahead from three. against "people who like X also like Y", it's ahead up to five picks
+and about level at ten.
 
 the full numbers, with 95% intervals, are in [`results.json`](results.json).
 
@@ -113,6 +112,10 @@ the full numbers, with 95% intervals, are in [`results.json`](results.json).
   three picks, so I switched.
 - **fine-tuning.** I trained the model directly on guessing favourites from a few picks. it
   drifted toward famous artists and got worse at three and ten picks, so I left it out.
+- **letting everyone count the same.** seven people with about ten albums each, mostly the same
+  chillout records, had bent the first album model enough to put piano music next to Portishead.
+  very small libraries count for less now, and all three models got better for it. I found this
+  after the first test run, chose the fix on separate listeners, then ran the test again.
 - **more numbers per artist.** 256 was about 1% better than 128, for twice the download, so
   I stayed with 128.
 

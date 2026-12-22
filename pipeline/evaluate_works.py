@@ -12,16 +12,9 @@ from model import *
 from evaluate import interval
 import baselines, facts, tune
 
-DEFAULT = 0.3
-
-
-def scale(n, power=DEFAULT):
-    return ((np.asarray(n) + SMOOTH) ** (IN_POWER - power)).astype(np.float32)
-
-
 def shortcut(EA, na, at, listeners):
     """Skip the album or song model: rank artists with the artist model, then take each one's best known item."""
-    g, best = scale(na), np.log(listeners).astype(np.float32)
+    g, best = out_scale(na), np.log(listeners).astype(np.float32)
     def score(batch):
         out = []
         for p in batch:
@@ -45,7 +38,7 @@ if __name__ == "__main__":
         E, n = embed(X); at = np.array([where.get(a, -1) for a in main])
         out = report[f"{kind}s"] = {"items": len(ids), "train_listeners": X.shape[0], "test_listeners": len(cases), "new_listeners": {}, "gap": {}}
         Y = tune.fit(X, 192, 100, 1)
-        methods = {"Akin Tune": scorer(E, scale(n)), "Similarity": baselines.item_similarity(X, 0, .3),
+        methods = {"Akin Tune": scorer(E, out_scale(n)), "Similarity": baselines.item_similarity(X, 0, .3),
                    "Matrix factorization": tune.scorer(Y, 100, 200), "Artist model": shortcut(EA, na, at, listeners),
                    "Most popular": baselines.popularity(listeners)}
         raw = {}
