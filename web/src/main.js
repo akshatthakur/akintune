@@ -1,0 +1,162 @@
+import { createEngine, createSearch } from "./engine.js";
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+};
+const EXAMPLES = ["Björk", "Fela Kuti", "Jeff Buckley", "Nina Simone", "Fishmans"];
+const MAX = 10;
+let catalog, engine, search, ids, picks = [], matches = [], active = -1;
+
+async function get(path, type, onProgress) {
+  const res = await fetch(`./model/${path}`);
+  if (!res.ok) throw new Error(path);
+  if (!onProgress || !res.body) return res[type]();
+  const parts = []; let n = 0;
+  for (const r = res.body.getReader(); ;) {
+    const { done, value } = await r.read();
+    if (done) break;
+    parts.push(value); n += value.length; onProgress(n);
+  }
+  return new Blob(parts).arrayBuffer();
+}
+
+const mbid = (i) => {
+  const h = [...ids.subarray(i * 16, i * 16 + 16)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return h.replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
+};
+const label = (i) => catalog.latin[i] ? `${catalog.name[i]} (${catalog.latin[i]})` : catalog.name[i];
+
+// Type weight and shade follow the share of listeners who have heard an artist, on a log scale.
+function weigh(i) {
+  const t = Math.min(1, Math.max(0, Math.log(catalog.heard[i] / 30) / Math.log(5000 / 30))) ** 1.5;
+  const c = Math.round(105 - 88 * t);
+  return `font-weight:${Math.round(100 + 800 * t)};color:rgb(${c},${c},${c})`;
+}
+
+function track({ i }) {
+  const country = catalog.countries[catalog.country[i]];
+  const facts = [catalog.genre[i].map((g) => catalog.genres[g]).join(", "), country,
+    catalog.year[i] && `first release ${catalog.year[i]}`].filter(Boolean).join(" · ");
+  const link = el("a", { className: "name", href: `https://listenbrainz.org/artist/${mbid(i)}/`, target: "_blank", rel: "noopener", textContent: catalog.name[i], dir: "auto" });
+  link.style = weigh(i);
+  const main = el("div", {}, link);
+  if (catalog.latin[i]) main.append(" ", el("span", { className: "latin", textContent: catalog.latin[i] }));
+  main.append(el("div", { className: "facts", textContent: facts }));
+  const one = Math.round(catalog.listeners / catalog.heard[i]);
+  const meta = el("div", { className: "meta" }, el("span", { className: "heard", textContent: `heard by 1 in ${one.toLocaleString("en")}` }));
+  if (picks.length > 1) {
+    const why = el("span", { className: "why" }, "because of ");
+    engine.because(i, picks).slice(0, 2).filter((x) => x.share >= .05).forEach((x, j) =>
+      why.append(j ? ", " : "", el("b", { textContent: catalog.name[x.pick] }), ` ${Math.round(x.share * 100)}%`));
+    meta.append(why);
+  }
+  return el("li", {}, main, meta);
+}
+
+function render() {
+  $("picks").replaceChildren(...picks.map((i) => {
+    const b = el("button", { type: "button", textContent: catalog.name[i] });
+    b.setAttribute("aria-label", `remove ${label(i)}`);
+    b.onclick = () => { picks = picks.filter((p) => p !== i); update(); $("q").focus(); };
+    return el("li", {}, b);
+  }));
+  $("out").hidden = !picks.length || !engine;
+  $("q").disabled = picks.length >= MAX;
+  if (!engine) return;
+  if (!picks.length) {
+    $("hint").replaceChildren("or start with ", ...EXAMPLES.map((name) => {
+      const i = search(name)[0], b = el("button", { type: "button", textContent: catalog.latin[i] || catalog.name[i] });
+      b.onclick = () => add(i);
+      return b;
+    }));
+    return;
+  }
+  $("hint").textContent = picks.length >= MAX ? "that's all 10. drop one if you want to swap it."
+    : picks.length < 3 ? "add a couple more. the first few tell me the most." : "";
+  const power = $("power").value / 10;
+  $("a").replaceChildren(...engine.recommend(picks, { power }).map(track));
+  $("b").replaceChildren(...engine.unheard(picks).map(track));
+}
+
+function update() {
+  const h = picks.length ? `#p=${picks.map((i) => mbid(i).slice(0, 8)).join(",")}&o=${$("power").value}` : location.pathname;
+  try { history.replaceState(null, "", h); } catch { /* embedded previews may block this */ }
+  render();
+}
+
+function add(i) {
+  if (i === undefined) return;
+  if (!picks.includes(i) && picks.length < MAX) picks.push(i);
+  $("q").value = ""; show([]); update();
+}
+
+function show(list) {
+  matches = list; active = list.length ? 0 : -1;
+  $("matches").hidden = !list.length;
+  $("q").setAttribute("aria-expanded", String(!!list.length));
+  $("matches").replaceChildren(...list.map((i, j) => {
+    const li = el("li", { id: `m${j}` }, el("span", { textContent: label(i) }), el("small", { textContent: catalog.note[i] }));
+    li.setAttribute("role", "option");
+    li.onpointerdown = (e) => { e.preventDefault(); add(i); };
+    return li;
+  }));
+  mark();
+}
+function mark() {
+  [...$("matches").children].forEach((li, j) => li.setAttribute("aria-selected", String(j === active)));
+  if (active >= 0) $("q").setAttribute("aria-activedescendant", `m${active}`); else $("q").removeAttribute("aria-activedescendant");
+}
+
+function readLink() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const want = (h.get("p") || "").split(",").filter((x) => /^[0-9a-f]{8}$/.test(x)).slice(0, MAX);
+  if (/^[0-8]$/.test(h.get("o") || "")) $("power").value = h.get("o");
+  if (!want.length) return;
+  const at = new Map(want.map((w) => [parseInt(w, 16), w])), found = new Map();
+  for (let i = 0; i < catalog.name.length; i++) {
+    const v = ((ids[i * 16] << 24) | (ids[i * 16 + 1] << 16) | (ids[i * 16 + 2] << 8) | ids[i * 16 + 3]) >>> 0;
+    if (at.has(v) && !found.has(at.get(v))) found.set(at.get(v), i);
+  }
+  picks = [...new Set(want.map((w) => found.get(w)).filter((i) => i !== undefined))];
+}
+
+$("q").oninput = () => {
+  const list = search($("q").value).filter((i) => !picks.includes(i));
+  show(list);
+  if (engine) $("hint").textContent = $("q").value.trim() && !list.length ? "can't find them. check the spelling, or they might be too obscure even for this." : "";
+};
+$("q").onkeydown = (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (!matches.length) return;
+    e.preventDefault();
+    active = (active + (e.key === "ArrowDown" ? 1 : matches.length - 1)) % matches.length; mark();
+  } else if (e.key === "Enter" && active >= 0) { e.preventDefault(); add(matches[active]); }
+  else if (e.key === "Escape") show([]);
+};
+$("q").onblur = () => show([]);
+$("power").oninput = update;
+$("share").onclick = async () => {
+  let ok = true;
+  try { await navigator.clipboard.writeText(location.href); } catch { ok = false; }
+  $("share").textContent = ok ? "copied" : "copy it from the address bar";
+  setTimeout(() => { $("share").textContent = "copy link"; }, 2000);
+};
+
+try {
+  const slow = get("vectors.bin", "arrayBuffer", (n) => {
+    $("hint").textContent = `digging through the crates: ${(n / 1e6).toFixed(0)} of 10 MB`;
+  });
+  const scales = get("scales.bin", "arrayBuffer");
+  [catalog, ids] = await Promise.all([get("catalog.json", "json"), get("ids.bin", "arrayBuffer").then((b) => new Uint8Array(b))]);
+  search = createSearch(catalog);
+  $("q").disabled = false;
+  readLink(); render();
+  engine = createEngine(catalog, new Int8Array(await slow), new Float32Array(await scales));
+  render();
+} catch (e) {
+  console.error(e);
+  $("hint").textContent = "the catalog didn't load. check your connection and reload the page.";
+}

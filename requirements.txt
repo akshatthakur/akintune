@@ -1,0 +1,7 @@
+duckdb
+implicit
+numpy
+pandas
+pyarrow
+scikit-learn
+scipy
