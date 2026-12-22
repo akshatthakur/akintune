@@ -11,7 +11,8 @@ h1, h2, h3, p { margin: 0; }
 [hidden] { display: none !important; }
 
 .top { display: flex; flex-wrap: wrap; gap: .25rem 2rem; align-items: baseline; justify-content: space-between; padding-block: 1.25rem; }
-.logo { font-weight: 900; font-size: 1.375rem; letter-spacing: -.02em; text-decoration: none; }
+.logo { font-weight: 900; font-size: 1.375rem; letter-spacing: -.02em; text-decoration: none; display: flex; align-items: center; gap: .5rem; }
+.logo svg { width: 2.25rem; height: 2.25rem; }
 
 .pick { padding-block: clamp(1.5rem, 5vw, 3rem) 2rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); gap: 2rem 3rem; align-items: center; }
 .pick h1 { font-size: clamp(2.6rem, 6.6vw, 5rem); line-height: 1; font-weight: calc(900 - 700 * var(--reach, 0)); letter-spacing: -.04em; transition: font-weight .35s; }
