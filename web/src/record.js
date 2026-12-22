@@ -195,13 +195,15 @@ export function createRecord(host, { steps, onDrag }) {
   wait();
 
   return {
+    play,
+    rest() { power = 0; },
     // Grooves appear as the catalog downloads.
     progress(share) {
       [...blank.children].forEach((c, i, all) => { c.style.opacity = i / all.length <= share ? 1 : 0; });
     },
     setStep(to) { if (to !== step) play(1400); step = to; place(); },
     setLabel(kind) { words.textContent = `akin tune · ${kind} · akin tune · ${kind} · `; },
-    setPicks(picks, numbers, key) {
+    setPicks(picks, numbers, key, wait = 0) {
       const keys = picks.map((p) => `${key}:${p}`);
       if (tune && !keys.includes(tune.groove.key)) stopTune();
       runout.classList.toggle("shown", picks.length >= 10);
@@ -216,7 +218,7 @@ export function createRecord(host, { steps, onDrag }) {
         [...g.children].forEach((path, i) => path.setAttribute("d", groove(v, r - i * gap * 0.28, gap * 0.42)));
         if (fresh && !calm.matches) [...g.children].forEach((path, i) => path.animate(
           [{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }],
-          { duration: 1500, delay: i * 180, easing: "cubic-bezier(.3,0,.2,1)", fill: "backwards" }));
+          { duration: 1500, delay: i * 180 + j * wait, easing: "cubic-bezier(.3,0,.2,1)", fill: "backwards" }));
       });
       resting = !picks.length; place();
       if (picks.length) play();

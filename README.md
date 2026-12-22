@@ -6,20 +6,32 @@ ones almost nobody has heard.
 recommenders struggle in two places: when they've only just met you, and when the music is too
 new or too obscure for many people to have played it. I built this to work on both.
 
-everything runs in your browser and your picks never leave it.
+it can also find a path between any two artists, one short step at a time. Miles Davis to Slayer
+takes 15 artists.
+
+everything runs in your browser and your picks never leave it. the clips come from Apple Music,
+which only hears about the one you play.
 
 ## using it
 
 1. choose whether to go by artists, albums or songs.
 2. type one in and pick it from the list. for albums and songs you can type the title, the
    artist or both. do that a few more times, up to 10.
-3. if it suggests something you already love, hit *+ add* and it joins your picks.
+3. hit *play* to hear a clip. if it suggests something you already love, hit *+ add* and it joins
+   your picks. *not this* takes it away, along with some of what's like it.
 4. drag *how far out?* toward *obscure* to hear lesser-known music.
 5. hit *copy link* to send your list to someone.
+
+**in common** goes back to the people who play all of your picks, and shows what comes up with
+them more than with everyone else. if there are too few of them, it isn't shown and you get side A
+on its own.
 
 **side A** is what people with your taste keep playing. **side B** has too few listeners
 to learn much from, so I go off what's known about the music: genre, era, and who made it or
 worked on it. expect side B to miss more often.
+
+for **path**, pick where to start and where to end. the slider goes from a shortcut to the scenic
+way, and *not this* goes around someone.
 
 if you go by albums or songs, you won't get anything back by an artist you picked, and each
 artist only shows up once per side.
@@ -38,6 +50,14 @@ the pink bits tell you which of your picks brought something here, and by how mu
   per artist (a truncated SVD). artists with similar crowds end up with similar numbers. your
   taste is just your picks added together. albums and songs each get their own model, built the
   same way.
+- **in common.** adding picks together blurs them when they have little in common. Miles Davis,
+  Slayer and Taylor Swift average out to classic rock. so this one skips the numbers and counts
+  people instead. it needs at least 25 who play every pick, and it marks down whatever everyone
+  plays anyway.
+- **path.** about 8,800 artists, each linked to the 20 closest to them, and a shortest path
+  search (Dijkstra) between the two you pick. the slider sets how much a big jump costs. artists
+  known mostly for guest spots are left out, because they made for strange detours.
+- **not this.** it gets subtracted from your taste, at half the strength of a pick.
 - **side B.** no listeners means no numbers, so a ridge regression guesses them from what
   MusicBrainz knows about them. for albums and songs, that includes the artist's other work.
 - **what counts as one thing.** you've heard an album if you've played three of its tracks.
@@ -45,8 +65,8 @@ the pink bits tell you which of your picks brought something here, and by how mu
   one song.
 - **the slider.** it sets how hard famous picks get marked down.
 - **the browser part.** the numbers are stored at 8 bits each, about 10 MB for each of the
-  three, and each one only loads when you open it. a
-  test checks that the JavaScript gives the same answers as the Python.
+  three, plus 2 to 6 MB for who plays what. each one only loads when you open it. tests check
+  that the JavaScript gives the same answers as the Python.
 
 ## how well it does
 
@@ -76,6 +96,20 @@ debuted in 2026.
 | every debut (5,241) | 0.072 | 0.034 | 0.002 |
 
 that's about twice as good as matching tags.
+
+for the "in common" list, I counted how many of its 8 artists were in the rest of a listener's
+top 100. it goes for lesser-known music, which is harder to get right, so it only makes sense next
+to side A turned about as far toward obscure.
+
+| | 2 picks | 3 picks | 4 picks |
+| --- | --- | --- | --- |
+| in common | 41% | 44% | 44% |
+| side A, about as obscure | 35 to 43% | 34 to 47% | 41 to 54% |
+| side A, where the slider starts | 52% | 62% | 67% |
+
+so it's about as good as side A at the same depth, not better. I added it because it finds
+different things, and it can tell you how many people they came from. it had enough people to go
+on for 54% of listeners with two picks, and 17% with four.
 
 ### albums
 
@@ -121,6 +155,8 @@ the full numbers, with 95% intervals, are in [`results.json`](results.json).
   chillout records, had bent the first album model enough to put piano music next to Portishead.
   very small libraries count for less now, and all three models got better for it. I found this
   after the first test run, chose the fix on separate listeners, then ran the test again.
+- **mixing those people into side A.** it moved the artist scores by less than 2% and did nothing for
+  albums, so side A stays as it was and they get a list of their own.
 - **more numbers per artist.** 256 was about 1% better than 128, for twice the download, so
   I stayed with 128.
 
@@ -132,6 +168,9 @@ the full numbers, with 95% intervals, are in [`results.json`](results.json).
   had enough history before 2026 to test with.
 - only 29% of the 2026 debuts had any tags or collaborators listed. some of those were probably
   added after people started listening, which may flatter the score.
+- the browser gets a list of who plays what, so it can count people. there are no names or play
+  counts in it, the listeners are shuffled, and anything with fewer than 50 listeners is left out.
+  the full data is already public on ListenBrainz.
 - if it suggests something you'd love but haven't played yet, the test counts that as wrong.
 - MusicBrainz has no release date I could use for songs, so I only tested new music on artists
   and albums.
@@ -151,11 +190,14 @@ pipeline/
   baselines.py    the simpler things it has to beat
   evaluate.py     the tests for artists
   export.py       trains on everyone and writes the files for the browser
+  crowd.py        the people who play all of your picks
+  evaluate_crowd.py, export_crowd.py
+                  the test for that, and the files it needs in the browser
   works.py, works_eval.py, evaluate_works.py, export_works.py
                   the same steps for albums and songs
   experiments/    ideas I tried and left out
 web/src/          the web app. engine.js does the recommending, record.js the record,
-                  sound.js the sounds
+                  sound.js the sounds, people.js and routes.js the rest, clips.js the clips
 web/test/         checks that the browser and Python agree
 ```
 

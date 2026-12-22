@@ -52,7 +52,7 @@ h1 > span { display: block; white-space: nowrap; }
 #flip.b .coin { transform: rotateY(180deg); }
 .coin i { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: .8125rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: radial-gradient(circle, var(--page) 0 42%, var(--ink) 43% 52%, #444 53% 55%, var(--ink) 56% 66%, #444 67% 69%, var(--ink) 70%); }
 .coin i + i { transform: rotateY(180deg); }
-#side-a, #side-b { scroll-margin-top: 4rem; }
+#both, #side-a, #side-b { scroll-margin-top: 4rem; }
 #kinds { border: 0; margin: 0 0 1.25rem; padding: 0; display: flex; gap: 1.5rem; }
 #kinds label { position: relative; cursor: pointer; }
 #kinds input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -74,10 +74,14 @@ h1 > span { display: block; white-space: nowrap; }
 #picks small { font-weight: 400; font-size: 1rem; }
 #picks button::after { content: "\00d7"; font-weight: 300; margin-inline-start: .35rem; }
 #picks button:hover { text-decoration: line-through; }
+#nots { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1rem; color: var(--soft); }
+#nots::before { content: "not"; padding-block: .25rem; }
+#nots button { border: 0; background: none; color: inherit; font: inherit; padding: .25rem 0; cursor: pointer; text-decoration: line-through; overflow-wrap: anywhere; }
+#nots button:hover { color: var(--ink); text-decoration: none; }
 #hint { margin-top: .75rem; color: var(--soft); min-height: 1.5em; }
-#hint button, #share { font: inherit; color: var(--ink); background: none; border: 0; padding: .25rem 0; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .2em; cursor: pointer; }
+#hint button, #share, #tour { font: inherit; color: var(--ink); background: none; border: 0; padding: .25rem 0; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .2em; cursor: pointer; }
 #hint button { margin-inline-end: 1rem; }
-#hint button:hover, #share:hover { text-decoration-color: currentColor; }
+#hint button:hover, #share:hover, #tour:hover { text-decoration-color: currentColor; }
 
 .slider { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; border-block: 1px solid var(--ink); padding-block: .75rem; position: sticky; top: 0; background: var(--page); z-index: 1; }
 .slider label { font-weight: 700; }
@@ -104,8 +108,14 @@ h1 > span { display: block; white-space: nowrap; }
 .percent { opacity: 0; display: inline-block; white-space: pre; transform: translateX(-.4em); transition: opacity .2s, transform .2s; }
 .heard:hover .percent { opacity: 1; transform: none; }
 
-#out .add { font: inherit; font-size: .9375rem; font-weight: 500; color: var(--ink); background: none; border: 0; padding: .3rem .6rem .3rem 0; cursor: pointer; }
-#out .add:hover { color: var(--pink); }
+.doing { display: flex; flex-wrap: wrap; gap: 0 .9rem; }
+.doing button { font: inherit; font-size: .9375rem; font-weight: 500; color: var(--ink); background: none; border: 0; padding: .3rem 0; cursor: pointer; }
+.doing button:hover { color: var(--pink); }
+.doing .not { color: var(--soft); font-weight: 400; }
+.hearing { display: contents; }
+.clip { order: 1; flex-basis: 100%; font-size: .875rem; color: var(--soft); }
+.clip:empty { display: none; }
+.on .hear { color: var(--pink); }
 .ghost { position: fixed; z-index: 5; color: var(--pink); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; transform-origin: 0 0; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 footer { color: var(--soft); font-size: .875rem; padding-block: 4rem 2rem; display: grid; gap: .5rem; }
@@ -117,7 +127,7 @@ footer { color: var(--soft); font-size: .875rem; padding-block: 4rem 2rem; displ
   .pick:has(~ #out[hidden]) #record { border-bottom: 1px solid var(--ink); }
 }
 @media (max-width: 40rem) {
-  #side-a, #side-b { scroll-margin-top: 6.5rem; }
+  #both, #side-a, #side-b { scroll-margin-top: 6.5rem; }
   .side { grid-template-columns: 1fr; margin-top: 2.25rem; }
   .tracks li { grid-template-columns: 1.75rem minmax(0, 1fr); }
   .tracks .meta { grid-column: 2; }

@@ -1212,5 +1212,196 @@
     ]
    }
   }
+ },
+ "in_common": {
+  "2": {
+   "tests": 577,
+   "of": 1078,
+   "typical_people": 140,
+   "lists": {
+    "In common": {
+     "hits": [
+      0.4118,
+      0.3897,
+      0.4359
+     ],
+     "typical_listeners": 507
+    },
+    "Side A, slider at 0.3": {
+     "hits": [
+      0.5225,
+      0.5004,
+      0.5448
+     ],
+     "typical_listeners": 1544
+    },
+    "Side A, slider at 0.4": {
+     "hits": [
+      0.5169,
+      0.4948,
+      0.539
+     ],
+     "typical_listeners": 1252
+    },
+    "Side A, slider at 0.5": {
+     "hits": [
+      0.4827,
+      0.4608,
+      0.5061
+     ],
+     "typical_listeners": 910
+    },
+    "Side A, slider at 0.6": {
+     "hits": [
+      0.4313,
+      0.4086,
+      0.4554
+     ],
+     "typical_listeners": 616
+    },
+    "Side A, slider at 0.7": {
+     "hits": [
+      0.3499,
+      0.328,
+      0.3728
+     ],
+     "typical_listeners": 392
+    },
+    "Side A, slider at 0.8": {
+     "hits": [
+      0.2595,
+      0.2387,
+      0.2814
+     ],
+     "typical_listeners": 241
+    }
+   }
+  },
+  "3": {
+   "tests": 303,
+   "of": 1078,
+   "typical_people": 79,
+   "lists": {
+    "In common": {
+     "hits": [
+      0.4369,
+      0.4059,
+      0.4682
+     ],
+     "typical_listeners": 470
+    },
+    "Side A, slider at 0.3": {
+     "hits": [
+      0.6163,
+      0.5866,
+      0.6452
+     ],
+     "typical_listeners": 1787
+    },
+    "Side A, slider at 0.4": {
+     "hits": [
+      0.6155,
+      0.5862,
+      0.6444
+     ],
+     "typical_listeners": 1533
+    },
+    "Side A, slider at 0.5": {
+     "hits": [
+      0.5982,
+      0.5677,
+      0.6271
+     ],
+     "typical_listeners": 1251
+    },
+    "Side A, slider at 0.6": {
+     "hits": [
+      0.5631,
+      0.533,
+      0.592
+     ],
+     "typical_listeners": 897
+    },
+    "Side A, slider at 0.7": {
+     "hits": [
+      0.4719,
+      0.4439,
+      0.5012
+     ],
+     "typical_listeners": 570
+    },
+    "Side A, slider at 0.8": {
+     "hits": [
+      0.3428,
+      0.3119,
+      0.3733
+     ],
+     "typical_listeners": 324
+    }
+   }
+  },
+  "4": {
+   "tests": 182,
+   "of": 1078,
+   "typical_people": 56,
+   "lists": {
+    "In common": {
+     "hits": [
+      0.4396,
+      0.3997,
+      0.4808
+     ],
+     "typical_listeners": 433
+    },
+    "Side A, slider at 0.3": {
+     "hits": [
+      0.6738,
+      0.6319,
+      0.7122
+     ],
+     "typical_listeners": 1800
+    },
+    "Side A, slider at 0.4": {
+     "hits": [
+      0.682,
+      0.6428,
+      0.7225
+     ],
+     "typical_listeners": 1528
+    },
+    "Side A, slider at 0.5": {
+     "hits": [
+      0.6731,
+      0.6326,
+      0.7109
+     ],
+     "typical_listeners": 1269
+    },
+    "Side A, slider at 0.6": {
+     "hits": [
+      0.6346,
+      0.5962,
+      0.6731
+     ],
+     "typical_listeners": 968
+    },
+    "Side A, slider at 0.7": {
+     "hits": [
+      0.5405,
+      0.5,
+      0.5817
+     ],
+     "typical_listeners": 665
+    },
+    "Side A, slider at 0.8": {
+     "hits": [
+      0.4087,
+      0.3688,
+      0.4492
+     ],
+     "typical_listeners": 404
+    }
+   }
+  }
  }
 }

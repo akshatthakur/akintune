@@ -1,12 +1,16 @@
 // The recommender. Everything here runs in the visitor's browser, and nothing they pick leaves it.
 
+const PUSH = 0.5, ENOUGH = 25;
+
 export function createEngine(catalog, vectors, scales) {
   const { dim, learned, smooth, inPower, heard } = catalog;
   const total = heard.length;
 
-  function taste(picks) {
+  // Picks pull toward themselves. Anything turned down pushes away, half as hard.
+  function taste(picks, not = []) {
     const u = new Float32Array(dim);
     for (const p of picks) for (let d = 0; d < dim; d++) u[d] += vectors[p * dim + d] * scales[p];
+    for (const p of not) for (let d = 0; d < dim; d++) u[d] -= vectors[p * dim + d] * scales[p] * PUSH;
     return u;
   }
 
@@ -28,8 +32,8 @@ export function createEngine(catalog, vectors, scales) {
   const { by, people } = catalog;
   const makers = (i) => (by ? people[by[i]] : [i]);
 
-  function top(from, to, count, score, picks) {
-    const out = new Set(picks.flatMap(makers)), best = new Map();
+  function top(from, to, count, score, gone) {
+    const out = new Set(gone.flatMap(makers)), best = new Map();
     for (let i = from; i < to; i++) {
       const who = makers(i);
       if (who.some((a) => out.has(a))) continue;
@@ -40,15 +44,15 @@ export function createEngine(catalog, vectors, scales) {
   }
 
   // power: 0 is familiar, 0.8 is obscure. It sets how strongly widely heard items are marked down.
-  function recommend(picks, { power = catalog.outPower, count = 20 } = {}) {
-    const u = taste(picks);
-    return top(0, learned, count, (i) => dot(i, u) * (heard[i] + smooth) ** (inPower - power), picks);
+  function recommend(picks, { power = catalog.outPower, count = 20, not = [], shown = [] } = {}) {
+    const u = taste(picks, not);
+    return top(0, learned, count, (i) => dot(i, u) * (heard[i] + smooth) ** (inPower - power), [...picks, ...not, ...shown]);
   }
 
   // Items with too few listeners to learn from, placed by what's known about them.
-  function unheard(picks, { count = 8 } = {}) {
-    const u = taste(picks);
-    return top(learned, total, count, (i) => dot(i, u), picks);
+  function unheard(picks, { count = 8, not = [] } = {}) {
+    const u = taste(picks, not);
+    return top(learned, total, count, (i) => dot(i, u), [...picks, ...not]);
   }
 
   // The numbers behind one item, for drawing its groove. The first few are always the largest, so each
@@ -60,7 +64,24 @@ export function createEngine(catalog, vectors, scales) {
     return Math.tanh((vectors[i * dim + d] * scales[i]) / Math.sqrt(usual[d] || 1) / 2);
   });
 
-  return { recommend, unheard, because, numbers };
+  // What the people who play every pick also play, more than everyone else does.
+  function common(people, picks, { count = 8, lift = 0.5, not = [] } = {}) {
+    const group = people.whoPlay(picks);
+    if (group.size < ENOUGH) return { people: group.size, list: [] };
+    const { score, both } = people.also(group, (i) => (heard[i] + smooth) ** -lift);
+    const list = top(0, people.items, count, (i) => score[i], [...picks, ...not]).filter((r) => r.score > 0);
+    return { people: group.size, list: list.map((r) => ({ ...r, both: both[r.i] })) };
+  }
+
+  // How alike two items are, from -1 to 1.
+  const size = (i) => Math.sqrt(vectors.subarray(i * dim, i * dim + dim).reduce((a, v) => a + v * v, 0)) || 1;
+  const alike = (i, j) => {
+    let s = 0;
+    for (let d = 0, a = i * dim, b = j * dim; d < dim; d++) s += vectors[a + d] * vectors[b + d];
+    return s / size(i) / size(j);
+  };
+
+  return { recommend, unheard, because, numbers, common, alike };
 }
 
 export const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()

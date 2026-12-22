@@ -42,13 +42,15 @@
       <label><input type="radio" name="kind" value="artists" checked><span>artists</span></label>
       <label><input type="radio" name="kind" value="albums"><span>albums</span></label>
       <label><input type="radio" name="kind" value="songs"><span>songs</span></label>
+      <label><input type="radio" name="kind" value="path"><span>path</span></label>
     </fieldset>
-    <h1><span>name a few </span><span><span id="kind">artists</span> you love.</span></h1>
+    <h1><span id="line-1">name a few </span><span id="line-2">artists you love.</span></h1>
     <div class="search">
       <input id="q" type="text" role="combobox" aria-label="search for an artist" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="start typing (no judgement)" disabled>
       <ul id="matches" role="listbox" aria-label="matches" hidden></ul>
     </div>
     <ul id="picks" aria-label="your picks"></ul>
+    <ul id="nots" aria-label="not these" hidden></ul>
     <p id="hint" role="status">digging through the crates</p>
    </div>
    <div id="record"></div>
@@ -56,13 +58,18 @@
   <p id="said" class="sr" role="status"></p>
   <div id="out" hidden>
     <div class="slider">
-      <label for="power">how far out?</label>
-      <div class="track"><span aria-hidden="true">familiar</span><input id="power" type="range" min="0" max="8" step="1" value="3"><span aria-hidden="true">obscure</span></div>
+      <label for="power" id="power-name">how far out?</label>
+      <div class="track"><span id="near" aria-hidden="true">familiar</span><input id="power" type="range" min="0" max="8" step="1" value="3"><span id="far" aria-hidden="true">obscure</span></div>
+      <button id="tour" type="button" hidden>play the whole way</button>
       <button id="share" type="button">copy link</button>
       <button id="flip" type="button" aria-label="go to side B"><span class="coin" aria-hidden="true"><i>A</i><i>B</i></span></button>
     </div>
+    <section id="both" hidden>
+      <div class="side"><h2>in common</h2><p id="both-note"></p></div>
+      <ol id="c" class="tracks"></ol>
+    </section>
     <section id="side-a">
-      <div class="side"><h2>side A</h2><p>what people with your taste keep playing.</p></div>
+      <div class="side"><h2 id="a-name">side A</h2><p id="a-note"></p></div>
       <ol id="a" class="tracks"></ol>
     </section>
     <section id="side-b">
@@ -71,7 +78,7 @@
     </section>
   </div>
 </main>
-<footer><p>listening data from <a href="https://listenbrainz.org/data/">ListenBrainz</a> (CC0). artist facts and tags from <a href="https://musicbrainz.org/">MusicBrainz</a>, tags under <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>. your picks never leave your browser.</p><p>created by <a href="https://www.akshatthakur.com/">Akshat Thakur</a></p></footer>
+<footer><p>listening data from <a href="https://listenbrainz.org/data/">ListenBrainz</a> (CC0). artist facts and tags from <a href="https://musicbrainz.org/">MusicBrainz</a>, tags under <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>. your picks never leave your browser. clips come from Apple Music, which only hears about the one you play.</p><p>created by <a href="https://www.akshatthakur.com/">Akshat Thakur</a></p></footer>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
