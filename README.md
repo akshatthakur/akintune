@@ -30,8 +30,7 @@ it.
 
 there are a few things hidden on the record too. it's worth touching.
 
-the bolder a name is, the more people have heard it. the pink bits tell you which of your
-picks brought it here, and by how much.
+the pink bits tell you which of your picks brought something here, and by how much.
 
 ## how it works
 
