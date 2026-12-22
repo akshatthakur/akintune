@@ -14,31 +14,35 @@
 </header>
 <main>
   <section class="pick" aria-label="your favourites">
+   <div class="ask">
     <fieldset id="kinds">
       <legend class="sr">what to go by</legend>
       <label><input type="radio" name="kind" value="artists" checked><span>artists</span></label>
       <label><input type="radio" name="kind" value="albums"><span>albums</span></label>
       <label><input type="radio" name="kind" value="songs"><span>songs</span></label>
     </fieldset>
-    <h1>name a few <span id="kind">artists</span> you love.</h1>
+    <h1><span>name a few </span><span><span id="kind">artists</span> you love.</span></h1>
     <div class="search">
       <input id="q" type="text" role="combobox" aria-label="search for an artist" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="start typing (no judgement)" disabled>
       <ul id="matches" role="listbox" aria-label="matches" hidden></ul>
     </div>
     <ul id="picks" aria-label="your picks"></ul>
     <p id="hint" role="status">digging through the crates</p>
+   </div>
+   <div id="record"></div>
   </section>
   <div id="out" hidden>
     <div class="slider">
       <label for="power">how far out?</label>
       <div class="track"><span aria-hidden="true">familiar</span><input id="power" type="range" min="0" max="8" step="1" value="3"><span aria-hidden="true">obscure</span></div>
       <button id="share" type="button">copy link</button>
+      <button id="flip" type="button" aria-label="go to side B"><span class="coin" aria-hidden="true"><i>A</i><i>B</i></span></button>
     </div>
-    <section>
+    <section id="side-a">
       <div class="side"><h2>side A</h2><p>what people with your taste keep playing. the bolder the name, the more people have heard it.</p></div>
       <ol id="a" class="tracks"></ol>
     </section>
-    <section>
+    <section id="side-b">
       <div class="side"><h2>side B</h2><p id="b-note"></p></div>
       <ol id="b" class="tracks"></ol>
     </section>

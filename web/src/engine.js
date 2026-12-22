@@ -51,7 +51,16 @@ export function createEngine(catalog, vectors, scales) {
     return top(learned, total, count, (i) => dot(i, u), picks);
   }
 
-  return { recommend, unheard, because };
+  // The numbers behind one item, for drawing its groove. The first few are always the largest, so each
+  // is measured against what's usual for it, and they're spread around so similar grooves don't line up.
+  const usual = new Float32Array(dim), sample = Math.min(2000, learned);
+  for (let i = 0; i < sample; i++) for (let d = 0; d < dim; d++) usual[d] += (vectors[i * dim + d] * scales[i]) ** 2 / sample;
+  const numbers = (i) => Float32Array.from({ length: dim }, (_, j) => {
+    const d = (j * 53) % dim;
+    return Math.tanh((vectors[i * dim + d] * scales[i]) / Math.sqrt(usual[d] || 1) / 2);
+  });
+
+  return { recommend, unheard, because, numbers };
 }
 
 export const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()

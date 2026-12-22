@@ -1,4 +1,5 @@
 import { createEngine, createSearch } from "./engine.js";
+import { calm, createRecord, shuffle } from "./record.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -59,15 +60,18 @@ function track({ i }) {
   if (catalog.by) main.append(el("div", { className: "by", textContent: maker(i), dir: "auto" }));
   if (catalog.latin?.[i]) main.append(" ", el("span", { className: "latin", textContent: catalog.latin[i] }));
   main.append(el("div", { className: "facts", textContent: facts }));
-  const one = Math.round(catalog.listeners / catalog.heard[i]);
-  const meta = el("div", { className: "meta" }, el("span", { className: "heard", textContent: `heard by 1 in ${one.toLocaleString("en")}` }));
+  const one = Math.round(catalog.listeners / catalog.heard[i]), share = 100 * catalog.heard[i] / catalog.listeners;
+  const percent = share.toFixed(share >= 10 ? 0 : share >= .1 ? 1 : 2);
+  const meta = el("div", { className: "meta" }, el("span", { className: "heard", textContent: `heard by 1 in ${one.toLocaleString("en")} (${percent}%)` }));
   if (picks.length > 1) {
     const why = el("span", { className: "why" }, "because of ");
     engine.because(i, picks).slice(0, 2).filter((x) => x.share >= .05).forEach((x, j) =>
       why.append(j ? ", " : "", el("b", { textContent: catalog.name[x.pick] }), ` ${Math.round(x.share * 100)}%`));
     meta.append(why);
   }
-  return el("li", {}, main, meta);
+  const li = el("li", {}, main, meta);
+  li.dataset.id = `${kind}${i}`;
+  return li;
 }
 
 function render() {
@@ -76,8 +80,12 @@ function render() {
     if (catalog.by) b.append(" ", el("small", { textContent: maker(i) }));
     b.setAttribute("aria-label", `remove ${label(i)}`);
     b.onclick = () => { picks = chosen[kind] = picks.filter((p) => p !== i); update(); $("q").focus(); };
+    b.onpointerenter = b.onfocus = () => record.point(i);
+    b.onpointerleave = b.onblur = () => record.point(null);
     return el("li", {}, b);
   }));
+  record.point(null);
+  record.setPicks(engine ? picks : [], engine?.numbers, kind);
   $("out").hidden = !picks.length || !engine;
   $("q").disabled = picks.length >= MAX;
   if (!engine) return;
@@ -92,8 +100,8 @@ function render() {
   $("hint").textContent = picks.length >= MAX ? "that's all 10. drop one if you want to swap it."
     : picks.length < 3 ? "add a couple more. the first few tell me the most." : "";
   const power = $("power").value / 10;
-  $("a").replaceChildren(...engine.recommend(picks, { power }).map(track));
-  $("b").replaceChildren(...engine.unheard(picks).map(track));
+  shuffle($("a"), engine.recommend(picks, { power }).map(track));
+  shuffle($("b"), engine.unheard(picks).map(track));
 }
 
 function update() {
@@ -152,7 +160,26 @@ $("q").onkeydown = (e) => {
   else if (e.key === "Escape") show([]);
 };
 $("q").onblur = () => show([]);
-$("power").oninput = update;
+// The slider, the tonearm and the weight of the headline all move together.
+function reach() {
+  const step = Number($("power").value);
+  record.setStep(step);
+  document.documentElement.style.setProperty("--reach", step / 8);
+}
+const record = createRecord($("record"), { steps: 8, onDrag: (step) => { $("power").value = step; reach(); update(); } });
+$("power").oninput = () => { reach(); update(); };
+
+// The small record in the bar turns over as you pass from side A to side B, and takes you across.
+let onB = false;
+const turnOver = () => {
+  const b = !$("out").hidden && $("side-b").getBoundingClientRect().top < innerHeight * .5;
+  if (b === onB) return;
+  onB = b;
+  $("flip").classList.toggle("b", b);
+  $("flip").setAttribute("aria-label", `go to side ${b ? "A" : "B"}`);
+};
+addEventListener("scroll", turnOver, { passive: true });
+$("flip").onclick = () => $(onB ? "side-a" : "side-b").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
 $("share").onclick = async () => {
   let ok = true;
   try { await navigator.clipboard.writeText(location.href); } catch { ok = false; }
@@ -162,6 +189,7 @@ $("share").onclick = async () => {
 
 const place = () => {
   $("kind").textContent = kind;
+  record.setLabel(kind);
   $("q").setAttribute("aria-label", `search for ${kind === "songs" ? "a song" : `an ${kind.slice(0, -1)}`}`);
   $("b-note").textContent = B_NOTE[kind];
 };
@@ -173,20 +201,22 @@ async function open(next, linked) {
   show([]); place(); $("q").value = ""; $("q").disabled = true; $("out").hidden = true; $("picks").replaceChildren();
   const mine = () => kind === next;
   const use = (c) => { ({ catalog, ids, search, engine } = c); };
+  record.progress(loaded[next] ? 1 : 0);
   if (loaded[next]) { use(loaded[next]); update(); return; }
   $("hint").textContent = "digging through the crates";
   try {
     const slow = get(`${next}/vectors.bin`, "arrayBuffer", (n) => {
-      if (mine()) $("hint").textContent = `digging through the crates: ${(n / 1e6).toFixed(0)} of ${next === "artists" ? 10 : 11} MB`;
+      if (mine()) { record.progress(n / 11e6); $("hint").textContent = `digging through the crates: ${(n / 1e6).toFixed(0)} of ${next === "artists" ? 10 : 11} MB`; }
     });
     slow.catch(() => {});
     const scales = get(`${next}/scales.bin`, "arrayBuffer");
     scales.catch(() => {});
     const [c, m] = await Promise.all([get(`${next}/catalog.json`, "json"), get(`${next}/ids.bin`, "arrayBuffer").then((b) => new Uint8Array(b))]);
     const set = { catalog: c, ids: m, search: createSearch(c), engine: null };
-    if (mine()) { use(set); if (linked) readLink(); render(); }
+    if (mine()) { use(set); if (linked) { readLink(); reach(); } render(); }
     set.engine = createEngine(c, new Int8Array(await slow), new Float32Array(await scales));
     loaded[next] = set;
+    if (mine()) record.progress(1);
     if (mine()) { use(set); if (linked) render(); else update(); }
   } catch (e) {
     console.error(e);
@@ -195,5 +225,6 @@ async function open(next, linked) {
 }
 
 $("kinds").onchange = (e) => open(e.target.value);
+reach();
 const wanted = new URLSearchParams(location.hash.slice(1)).get("k");
 open(wanted in EXAMPLES ? wanted : "artists", true);

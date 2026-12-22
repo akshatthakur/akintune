@@ -13,8 +13,36 @@ h1, h2, h3, p { margin: 0; }
 .top { display: flex; flex-wrap: wrap; gap: .25rem 2rem; align-items: baseline; justify-content: space-between; padding-block: 1.25rem; }
 .logo { font-weight: 900; font-size: 1.375rem; letter-spacing: -.02em; text-decoration: none; }
 
-.pick { padding-block: clamp(1.5rem, 6vw, 4rem) 2rem; }
-.pick h1 { font-size: clamp(2.25rem, 8vw, 5rem); line-height: 1; font-weight: 900; letter-spacing: -.04em; text-wrap: balance; }
+.pick { padding-block: clamp(1.5rem, 5vw, 3rem) 2rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); gap: 2rem 3rem; align-items: center; }
+.pick h1 { font-size: clamp(2.6rem, 6.6vw, 5rem); line-height: 1; font-weight: calc(900 - 700 * var(--reach, 0)); letter-spacing: -.04em; transition: font-weight .35s; }
+h1 > span { display: block; white-space: nowrap; }
+
+#record { user-select: none; -webkit-user-select: none; }
+#record svg { display: block; width: 100%; overflow: visible; }
+.disc { transform-box: view-box; transform-origin: 200px 200px; will-change: transform; }
+.vinyl { fill: var(--ink); }
+.blank circle { fill: none; stroke: #3a3a3a; stroke-width: 1; transition: opacity .3s; }
+.cut path { fill: none; stroke: #f06595; stroke-width: 1.5; stroke-linejoin: round; transition: opacity .25s, stroke-width .25s; }
+.cut path + path { opacity: .55; }
+.pointing path { opacity: .18 !important; }
+.pointing .on path { opacity: 1 !important; stroke-width: 2.5; }
+.label { fill: var(--page); }
+.words { font: 500 12px "Roboto Variable", Roboto, sans-serif; fill: var(--ink); }
+.side-name { font: 900 26px "Roboto Variable", Roboto, sans-serif; fill: var(--ink); text-anchor: middle; }
+.hole { fill: var(--ink); }
+.arm { transform-box: view-box; transform-origin: 425px 60px; transition: transform .7s cubic-bezier(.3, 0, .2, 1); cursor: grab; touch-action: none; }
+.arm.held { cursor: grabbing; transition-duration: .12s; }
+.arm line { stroke: #8a8a8a; stroke-width: 5; stroke-linecap: round; }
+.arm .grab { stroke: transparent; stroke-width: 36; }
+.arm rect { fill: var(--page); stroke: var(--ink); stroke-width: 2.5; }
+.pivot { fill: var(--page); stroke: var(--ink); stroke-width: 2.5; }
+
+#flip { width: 2.75rem; height: 2.75rem; margin-block: -.5rem; border: 0; padding: 0; background: none; cursor: pointer; perspective: 200px; }
+.coin { display: block; position: relative; width: 2.25rem; height: 2.25rem; margin: auto; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
+#flip.b .coin { transform: rotateY(180deg); }
+.coin i { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: .8125rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: radial-gradient(circle, var(--page) 0 42%, var(--ink) 43% 52%, #444 53% 55%, var(--ink) 56% 66%, #444 67% 69%, var(--ink) 70%); }
+.coin i + i { transform: rotateY(180deg); }
+#side-a, #side-b { scroll-margin-top: 4rem; }
 #kinds { border: 0; margin: 0 0 1.25rem; padding: 0; display: flex; gap: 1.5rem; }
 #kinds label { position: relative; cursor: pointer; }
 #kinds input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -64,7 +92,15 @@ h1, h2, h3, p { margin: 0; }
 .meta > * { display: block; }
 
 footer { color: var(--soft); font-size: .875rem; padding-block: 4rem 2rem; display: grid; gap: .5rem; }
+@media (max-width: 52rem) {
+  /* On a phone the record rises out of the slider bar, like it's leaving the sleeve. */
+  .pick { display: block; padding-bottom: 0; }
+  #record { height: min(48vw, 15rem); margin-top: 1rem; overflow: hidden; }
+  #record svg { width: min(100%, 27rem); margin: .25rem auto 0; }
+  .pick:has(+ #out[hidden]) #record { border-bottom: 1px solid var(--ink); }
+}
 @media (max-width: 40rem) {
+  #side-a, #side-b { scroll-margin-top: 6.5rem; }
   .side { grid-template-columns: 1fr; margin-top: 2.25rem; }
   .tracks li { grid-template-columns: 1.75rem minmax(0, 1fr); }
   .tracks .meta { grid-column: 2; }

@@ -24,6 +24,10 @@ worked on it. expect side B to miss more often.
 if you go by albums or songs, you won't get anything back by an artist you picked, and each
 artist only shows up once per side.
 
+each pick cuts a groove into the record, and its shape comes from that pick's own numbers. hover
+over a pick to find its groove. the tonearm does the same thing as the slider, and you can drag
+it.
+
 the bolder a name is, the more people have heard it. the pink bits tell you which of your
 picks brought it here, and by how much.
 
@@ -149,7 +153,7 @@ pipeline/
   works.py, works_eval.py, evaluate_works.py, export_works.py
                   the same steps for albums and songs
   experiments/    ideas I tried and left out
-web/src/          the web app. engine.js does the recommending
+web/src/          the web app. engine.js does the recommending, record.js the record
 web/test/         checks that the browser and Python agree
 ```
 
