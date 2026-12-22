@@ -78,7 +78,8 @@ export function createRecord(host, { steps, onDrag }) {
   let speed = 0, power = 0, last = 0, running = false;
   function turn(now) {
     if (held) { running = false; speed = 0; return; }
-    const dt = Math.max(0, Math.min(50, now - last)); // the first frame can be stamped before play() was called last = now;
+    const dt = Math.max(0, Math.min(50, now - last)); // the first frame can be stamped before play() was called
+    last = now;
     power = Math.max(0, power - dt);
     speed += ((power ? 1 : 0) - speed) * Math.min(1, dt / (power ? 350 : 1100));
     if (!power && speed < 0.012) { speed = 0; running = false; return; }
