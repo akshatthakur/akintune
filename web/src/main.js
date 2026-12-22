@@ -62,7 +62,7 @@ function track({ i }) {
   main.append(el("div", { className: "facts", textContent: facts }));
   const one = Math.round(catalog.listeners / catalog.heard[i]), share = 100 * catalog.heard[i] / catalog.listeners;
   const percent = share.toFixed(share >= 10 ? 0 : share >= .1 ? 1 : 2);
-  const meta = el("div", { className: "meta" }, el("span", { className: "heard", textContent: `heard by 1 in ${one.toLocaleString("en")} (${percent}%)` }));
+  const meta = el("div", { className: "meta" }, el("span", { className: "heard" }, el("span", { textContent: `heard by 1 in ${one.toLocaleString("en")}` }), el("span", { className: "percent", textContent: ` (${percent}%)` })));
   if (picks.length > 1) {
     const why = el("span", { className: "why" }, "because of ");
     engine.because(i, picks).slice(0, 2).filter((x) => x.share >= .05).forEach((x, j) =>

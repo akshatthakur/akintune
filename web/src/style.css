@@ -90,6 +90,9 @@ h1 > span { display: block; white-space: nowrap; }
 .why b { color: var(--pink); font-weight: 500; }
 .heard { font-family: monospace; font-size: .875rem; color: var(--soft); }
 .meta > * { display: block; }
+.meta .heard { width: fit-content; cursor: default; }
+.percent { opacity: 0; display: inline-block; white-space: pre; transform: translateX(-.4em); transition: opacity .2s, transform .2s; }
+.heard:hover .percent { opacity: 1; transform: none; }
 
 footer { color: var(--soft); font-size: .875rem; padding-block: 4rem 2rem; display: grid; gap: .5rem; }
 @media (max-width: 52rem) {
