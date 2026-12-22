@@ -94,13 +94,17 @@ h1 > span { display: block; white-space: nowrap; }
 .percent { opacity: 0; display: inline-block; white-space: pre; transform: translateX(-.4em); transition: opacity .2s, transform .2s; }
 .heard:hover .percent { opacity: 1; transform: none; }
 
+#out .add { font: inherit; font-size: .9375rem; font-weight: 500; color: var(--ink); background: none; border: 0; padding: .3rem .6rem .3rem 0; cursor: pointer; }
+#out .add:hover { color: var(--pink); }
+.ghost { position: fixed; z-index: 5; color: var(--pink); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; transform-origin: 0 0; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 footer { color: var(--soft); font-size: .875rem; padding-block: 4rem 2rem; display: grid; gap: .5rem; }
 @media (max-width: 52rem) {
   /* On a phone the record rises out of the slider bar, like it's leaving the sleeve. */
   .pick { display: block; padding-bottom: 0; }
   #record { height: min(48vw, 15rem); margin-top: 1rem; overflow: hidden; }
   #record svg { width: min(100%, 27rem); margin: .25rem auto 0; }
-  .pick:has(+ #out[hidden]) #record { border-bottom: 1px solid var(--ink); }
+  .pick:has(~ #out[hidden]) #record { border-bottom: 1px solid var(--ink); }
 }
 @media (max-width: 40rem) {
   #side-a, #side-b { scroll-margin-top: 6.5rem; }

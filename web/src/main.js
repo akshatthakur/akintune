@@ -69,6 +69,12 @@ function track({ i }) {
       why.append(j ? ", " : "", el("b", { textContent: catalog.name[x.pick] }), ` ${Math.round(x.share * 100)}%`));
     meta.append(why);
   }
+  if (picks.length < MAX) {
+    const plus = el("button", { type: "button", className: "add", textContent: "+ add" });
+    plus.setAttribute("aria-label", `add ${label(i)} to your picks`);
+    plus.onclick = () => addFrom(li, i);
+    meta.append(plus);
+  }
   const li = el("li", {}, main, meta);
   li.dataset.id = `${kind}${i}`;
   return li;
@@ -114,6 +120,28 @@ function add(i) {
   if (i === undefined) return;
   if (!picks.includes(i) && picks.length < MAX) picks.push(i);
   $("q").value = ""; show([]); update();
+}
+
+// Add something straight from the results. The page stays where it is, and the name drops onto the small record.
+function addFrom(li, i) {
+  const list = li.parentElement, row = [...list.children].indexOf(li);
+  const name = li.querySelector(".name"), from = name.getBoundingClientRect(), disc = $("flip").getBoundingClientRect();
+  if (!calm.matches) {
+    const ghost = el("span", { className: "ghost", textContent: name.textContent });
+    ghost.style.cssText = `left:${from.left}px;top:${from.top}px;font-size:${getComputedStyle(name).fontSize};max-width:${from.width + 2}px`;
+    document.body.append(ghost);
+    const x = disc.left + disc.width / 2 - from.left, y = disc.top + disc.height / 2 - from.top;
+    ghost.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${x}px, ${y}px) scale(.08)`, opacity: .5 }],
+      { duration: 520, easing: "cubic-bezier(.5,0,.3,1)" }).finished.finally(() => {
+      ghost.remove();
+      $("flip").animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 260 });
+    });
+  }
+  const top = $("out").getBoundingClientRect().top;
+  add(i);
+  scrollBy({ top: $("out").getBoundingClientRect().top - top, behavior: "instant" });
+  $("said").textContent = `added ${label(i)}. ${picks.length} of ${MAX} picks.`;
+  (list.children[Math.min(row, list.children.length - 1)]?.querySelector(".add") || $("power")).focus({ preventScroll: true });
 }
 
 function show(list) {

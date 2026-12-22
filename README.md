@@ -6,16 +6,16 @@ ones almost nobody has heard.
 recommenders struggle in two places: when they've only just met you, and when the music is too
 new or too obscure for many people to have played it. I built this to work on both.
 
-everything runs in your browser and your picks never leave it. currently free to use since I
-have a day job.
+everything runs in your browser and your picks never leave it.
 
 ## using it
 
 1. choose whether to go by artists, albums or songs.
 2. type one in and pick it from the list. for albums and songs you can type the title, the
    artist or both. do that a few more times, up to 10.
-3. drag *how far out?* toward *obscure* to hear lesser-known music.
-4. hit *copy link* to send your list to someone.
+3. if it suggests something you already love, hit *+ add* and it joins your picks.
+4. drag *how far out?* toward *obscure* to hear lesser-known music.
+5. hit *copy link* to send your list to someone.
 
 **side A** is what people with your taste keep playing. **side B** has too few listeners
 to learn much from, so I go off what's known about the music: genre, era, and who made it or
