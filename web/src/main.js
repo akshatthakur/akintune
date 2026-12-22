@@ -1,4 +1,4 @@
-import { createEngine, createSearch } from "./engine.js";
+import { createEngine, createSearch, plain } from "./engine.js";
 import { calm, createRecord, shuffle } from "./record.js";
 
 const $ = (id) => document.getElementById(id);
@@ -92,6 +92,8 @@ function render() {
   }));
   record.point(null);
   record.setPicks(engine ? picks : [], engine?.numbers, kind);
+  // For Jeff Mangum.
+  record.setPlane(picks.some((i) => plain(catalog.name[i]) === "in the aeroplane over the sea"));
   $("out").hidden = !picks.length || !engine;
   $("q").disabled = picks.length >= MAX;
   if (!engine) return;

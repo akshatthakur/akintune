@@ -18,9 +18,19 @@ h1, h2, h3, p { margin: 0; }
 h1 > span { display: block; white-space: nowrap; }
 
 #record { user-select: none; -webkit-user-select: none; }
-#record svg { display: block; width: 100%; overflow: visible; }
+#record svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
 .disc { transform-box: view-box; transform-origin: 200px 200px; will-change: transform; }
+.disc { cursor: grab; touch-action: pan-y; }
+.disc.held { cursor: grabbing; }
 .vinyl { fill: var(--ink); }
+.runout { font: 400 8.5px "Roboto Variable", Roboto, sans-serif; letter-spacing: .14em; fill: #b8b8b8; opacity: 0; transition: opacity 1.6s 1.2s; }
+.runout.shown { opacity: 1; }
+.dust { fill: #cfcfcf; pointer-events: none; }
+.lint { fill: none; stroke: #cfcfcf; stroke-width: .8; }
+.flight { transform-box: view-box; transform-origin: 200px 200px; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.flight.up { opacity: 1; }
+.plane path { fill: var(--page); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.plane .prop { stroke: var(--pink); stroke-width: 2.4; }
 .blank circle { fill: none; stroke: #3a3a3a; stroke-width: 1; transition: opacity .3s; }
 .cut path { fill: none; stroke: #f06595; stroke-width: 1.5; stroke-linejoin: round; transition: opacity .25s, stroke-width .25s; }
 .cut path + path { opacity: .55; }
@@ -103,7 +113,7 @@ footer { color: var(--soft); font-size: .875rem; padding-block: 4rem 2rem; displ
   /* On a phone the record rises out of the slider bar, like it's leaving the sleeve. */
   .pick { display: block; padding-bottom: 0; }
   #record { height: min(48vw, 15rem); margin-top: 1rem; overflow: hidden; }
-  #record svg { width: min(100%, 27rem); margin: .25rem auto 0; }
+  #record svg { width: min(100%, 27rem); margin: 1rem auto 0; }
   .pick:has(~ #out[hidden]) #record { border-bottom: 1px solid var(--ink); }
 }
 @media (max-width: 40rem) {
